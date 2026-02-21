@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reproducción Humana | Escolaris</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #db6015;
+    --yellow: #f7be00;
+    --dark-blue: #244b5a;
+    --brick: #993921;
+    --light: #fdf8f2;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark-blue);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── WRAPPER ── */
+  .presentation {
+    width: 100%;
+    max-width: 900px;
+    aspect-ratio: 16/9;
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+  .slide.fade-in { animation: fadeSlide .5s ease forwards; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HEADER BAND ── */
+  .slide-header {
+    background: var(--dark-blue);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    color: var(--yellow);
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+  }
+  .slide-counter {
+    font-size: .78rem;
+    color: rgba(255,255,255,.55);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* ── CONTENT AREA ── */
+  .slide-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ══════════════════════════
+     SLIDE 1 – PORTADA
+  ══════════════════════════ */
+  #s0 {
+    background: linear-gradient(135deg, var(--dark-blue) 0%, #1a3848 60%, #0f2530 100%);
+  }
+  #s0 .slide-body {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-circle {
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--orange), var(--brick));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem;
+    box-shadow: 0 0 60px rgba(219,96,21,.4);
+    margin-bottom: 28px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 60px rgba(219,96,21,.4); transform: scale(1); }
+    50%      { box-shadow: 0 0 90px rgba(219,96,21,.6); transform: scale(1.03); }
+  }
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 2.8rem;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .cover-title span { color: var(--yellow); }
+  .cover-sub {
+    color: rgba(255,255,255,.6);
+    font-size: .95rem;
+    margin-top: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .cover-instruction {
+    margin-top: 28px;
+    background: rgba(247,190,0,.15);
+    border: 1px solid rgba(247,190,0,.35);
+    border-radius: 50px;
+    padding: 8px 22px;
+    color: var(--yellow);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; } 50% { opacity: .4; }
+  }
+  .bg-dna {
+    position: absolute;
+    font-size: 10rem;
+    opacity: .04;
+    user-select: none;
+    pointer-events: none;
+  }
+  .bg-dna.d1 { top: -20px; right: -20px; transform: rotate(20deg); }
+  .bg-dna.d2 { bottom: -30px; left: -10px; transform: rotate(-15deg); }
+
+  /* ══════════════════════════
+     CONTENT SLIDES – generic
+  ══════════════════════════ */
+  .content-slide {
+    background: var(--light);
+  }
+  .content-slide .slide-header { background: var(--dark-blue); }
+
+  /* Left color bar */
+  .slide-bar {
+    width: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Main panel */
+  .slide-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 32px 20px;
+    overflow-y: auto;
+  }
+
+  .slide-topic {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    color: var(--dark-blue);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .slide-topic span { color: var(--orange); }
+
+  .topic-tag {
+    display: inline-block;
+    padding: 3px 14px;
+    border-radius: 50px;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .divider {
+    height: 3px;
+    border-radius: 3px;
+    margin-bottom: 18px;
+    width: 60px;
+  }
+
+  .content-text {
+    color: #334155;
+    font-size: .92rem;
+    line-height: 1.7;
+    flex: 1;
+  }
+  .content-text p { margin-bottom: 10px; }
+  .content-text strong { color: var(--dark-blue); }
+
+  /* Side illustration panel */
+  .slide-visual {
+    width: 220px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    gap: 14px;
+  }
+
+  .emoji-big {
+    font-size: 5.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,.15));
+  }
+
+  .fact-box {
+    background: var(--dark-blue);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+    width: 100%;
+  }
+  .fact-box .fact-label {
+    color: var(--yellow);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .fact-box .fact-value {
+    color: var(--white);
+    font-size: .83rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* Month badge */
+  .month-badge {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  .month-badge .mes-label {
+    font-size: .65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: .8;
+  }
+  .month-badge .mes-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+
+  /* progress dots */
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.3);
+    transition: background .3s, transform .3s;
+  }
+  .dot.filled { background: var(--yellow); transform: scale(1.2); }
+
+  /* ══════════════════════════
+     TIMELINE MENU SLIDE
+  ══════════════════════════ */
+  .timeline-slide {
+    background: var(--light);
+  }
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px 28px 16px;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .tl-card {
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 6px;
+    border: 2px solid transparent;
+  }
+  .tl-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0,0,0,.15);
+  }
+  .tl-card .card-emoji { font-size: 2rem; }
+  .tl-card .card-title { font-weight: 800; font-size: .8rem; color: var(--dark-blue); }
+  .tl-card .card-sub { font-size: .7rem; color: #64748b; }
+
+  /* ══════════════════════════
+     NAVIGATION
+  ══════════════════════════ */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: var(--dark-blue);
+    flex-shrink: 0;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    letter-spacing: .5px;
+  }
+  .nav-btn:hover { background: var(--orange); transform: scale(1.03); }
+  .nav-btn:disabled { opacity: .3; cursor: default; transform: none; }
+  .nav-btn.home-btn { background: rgba(247,190,0,.2); color: var(--yellow); }
+  .nav-btn.home-btn:hover { background: var(--yellow); color: var(--dark-blue); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .slide-visual { width: 140px; }
+    .emoji-big { font-size: 3.5rem; }
+    .month-badge { width: 80px; height: 80px; }
+    .month-badge .mes-num { font-size: 2rem; }
+    .cover-circle { width: 160px; height: 160px; font-size: 4rem; }
+    .cover-title { font-size: 1.8rem; }
+    .timeline-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="presentation" id="app">
+
+  <!-- ═══════════ SLIDE 0: PORTADA ═══════════ -->
+  <div class="slide active" id="s0">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">Biología · Reproducción Humana</span>
+    </div>
+    <div class="slide-body">
+      <span class="bg-dna d1">🧬</span>
+      <span class="bg-dna d2">🧬</span>
+      <div class="cover-circle">🤰</div>
+      <div class="cover-title">Reproducción<br><span>Humana</span></div>
+      <div class="cover-sub">Biología · Escolaris</div>
+      <div class="cover-instruction">▶ Toca "Siguiente" para comenzar</div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" disabled>◀ Anterior</button>
+      <button class="nav-btn" onclick="goTo(1)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 1: OBJETIVOS ═══════════ -->
+  <div class="slide content-slide" id="s1">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">1 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:var(--yellow)"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fef3c7;color:#92400e;">🎯 Objetivos de Aprendizaje</div>
+        <div class="slide-topic">¿Qué <span>aprenderemos</span> hoy?</div>
+        <div class="divider" style="background:var(--yellow)"></div>
+        <div class="content-text">
+          <p>Al finalizar esta lección podrás:</p>
+          <p>✅ <strong>Describir</strong> el proceso de fecundación y sus etapas.</p>
+          <p>✅ <strong>Identificar</strong> las estructuras que se forman en las primeras semanas del desarrollo.</p>
+          <p>✅ <strong>Explicar</strong> los cambios que ocurren cada mes durante el embarazo.</p>
+          <p>✅ <strong>Reconocer</strong> la importancia de los cuidados prenatales para la salud del bebé y la madre.</p>
+          <p>✅ <strong>Valorar</strong> el proceso de la vida humana desde una perspectiva científica y respetuosa.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fef9ee;">
+        <div class="emoji-big">📚</div>
+        <div class="fact-box">
+          <span class="fact-label">¿Sabías que…?</span>
+          <span class="fact-value">El embarazo humano dura aproximadamente 280 días o 40 semanas</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(0)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(2)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 2: MENÚ / TIMELINE ═══════════ -->
+  <div class="slide timeline-slide" id="s2">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">Menú de contenidos</span>
+    </div>
+    <div class="slide-body" style="flex-direction:column;">
+      <div style="padding:14px 28px 4px;font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--dark-blue);">
+        Selecciona un tema <span style="color:var(--orange)">o navega con los botones</span>
+      </div>
+      <div class="timeline-grid">
+        <div class="tl-card" style="background:#fff7ed;border-color:#fed7aa;" onclick="goTo(3)">
+          <span class="card-emoji">🔬</span>
+          <span class="card-title">Fecundación</span>
+          <span class="card-sub">El inicio de la vida</span>
+        </div>
+        <div class="tl-card" style="background:#f0fdf4;border-color:#86efac;" onclick="goTo(4)">
+          <span class="card-emoji">🫧</span>
+          <span class="card-title">Mórula y Blastocisto</span>
+          <span class="card-sub">Primeras divisiones</span>
+        </div>
+        <div class="tl-card" style="background:#fef9c3;border-color:#fde68a;" onclick="goTo(5)">
+          <span class="card-emoji">🌱</span>
+          <span class="card-title">Mes 1</span>
+          <span class="card-sub">Implantación</span>
+        </div>
+        <div class="tl-card" style="background:#fff1f2;border-color:#fecdd3;" onclick="goTo(6)">
+          <span class="card-emoji">💓</span>
+          <span class="card-title">Mes 2</span>
+          <span class="card-sub">Primer latido</span>
+        </div>
+        <div class="tl-card" style="background:#eff6ff;border-color:#bfdbfe;" onclick="goTo(7)">
+          <span class="card-emoji">👶</span>
+          <span class="card-title">Mes 3</span>
+          <span class="card-sub">Fin del período embrionario</span>
+        </div>
+        <div class="tl-card" style="background:#fdf4ff;border-color:#e9d5ff;" onclick="goTo(8)">
+          <span class="card-emoji">🦴</span>
+          <span class="card-title">Mes 4</span>
+          <span class="card-sub">Esqueleto y movimiento</span>
+        </div>
+        <div class="tl-card" style="background:#f0fdfa;border-color:#99f6e4;" onclick="goTo(9)">
+          <span class="card-emoji">👂</span>
+          <span class="card-title">Mes 5</span>
+          <span class="card-sub">El bebé escucha</span>
+        </div>
+        <div class="tl-card" style="background:#fff7ed;border-color:#fed7aa;" onclick="goTo(10)">
+          <span class="card-emoji">🫁</span>
+          <span class="card-title">Meses 6 y 7</span>
+          <span class="card-sub">Pulmones y cerebro</span>
+        </div>
+        <div class="tl-card" style="background:#fef2f2;border-color:#fca5a5;" onclick="goTo(11)">
+          <span class="card-emoji">⚖️</span>
+          <span class="card-title">Mes 8</span>
+          <span class="card-sub">Aumento de peso</span>
+        </div>
+        <div class="tl-card" style="background:#ecfdf5;border-color:#6ee7b7;" onclick="goTo(12)">
+          <span class="card-emoji">🌟</span>
+          <span class="card-title">Mes 9</span>
+          <span class="card-sub">¡El nacimiento!</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(1)">◀ Anterior</button>
+      <button class="nav-btn" onclick="goTo(3)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 3: FECUNDACIÓN ═══════════ -->
+  <div class="slide content-slide" id="s3">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">2 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:var(--orange)"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fff7ed;color:#c2410c;">🔬 Reproducción Sexual</div>
+        <div class="slide-topic"><span>Fecundación</span>: El inicio de la vida</div>
+        <div class="divider" style="background:var(--orange)"></div>
+        <div class="content-text">
+          <p>La <strong>fecundación</strong> (o fertilización) ocurre cuando un <strong>espermatozoide</strong> se une con un <strong>óvulo</strong>, formando una célula llamada <strong>cigoto</strong>.</p>
+          <p>Este proceso generalmente ocurre en las <strong>trompas de Falopio</strong>. De los millones de espermatozoides que viajan hacia el óvulo, solo <strong>uno logra penetrarlo</strong>.</p>
+          <p>En ese preciso momento se determinan características como el <strong>sexo biológico</strong> del nuevo ser, gracias a los cromosomas: <strong>XX</strong> para femenino y <strong>XY</strong> para masculino.</p>
+          <p>El cigoto contiene la información genética completa: <strong>23 cromosomas</strong> del óvulo + <strong>23 cromosomas</strong> del espermatozoide = <strong>46 cromosomas</strong> totales.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fff7ed;">
+        <div class="emoji-big">🔬</div>
+        <div class="fact-box">
+          <span class="fact-label">Dato clave</span>
+          <span class="fact-value">El óvulo solo puede ser fecundado durante 12 a 24 horas después de la ovulación</span>
+        </div>
+        <div class="fact-box" style="background:var(--brick);">
+          <span class="fact-label">Se forman</span>
+          <span class="fact-value">46 cromosomas en el cigoto</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(2)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(4)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 4: MÓRULA ═══════════ -->
+  <div class="slide content-slide" id="s4">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">3 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#22c55e"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#f0fdf4;color:#166534;">🫧 Desarrollo Inicial</div>
+        <div class="slide-topic"><span>Mórula</span> y Blastocisto</div>
+        <div class="divider" style="background:#22c55e"></div>
+        <div class="content-text">
+          <p>Tras la fecundación, el cigoto comienza a dividirse rápidamente mientras viaja hacia el útero.</p>
+          <p>🔹 <strong>Día 3–4 → Mórula:</strong> El cigoto se divide en 16 células aproximadamente, formando una estructura compacta con apariencia de mora. Es por eso que recibe el nombre de <em>mórula</em> (del latín <em>morus</em> = mora).</p>
+          <p>🔹 <strong>Día 5–6 → Blastocisto:</strong> Las células continúan dividiéndose y se forma una cavidad llena de líquido. El blastocisto llega al útero y se prepara para la implantación.</p>
+          <p>🔹 <strong>Implantación:</strong> El blastocisto se adhiere a la pared del útero (endometrio), iniciando así el embarazo.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#f0fdf4;">
+        <div class="emoji-big">🫧</div>
+        <div class="fact-box" style="background:#166534;">
+          <span class="fact-label">Velocidad</span>
+          <span class="fact-value">El cigoto se divide cada 12 a 24 horas en las primeras etapas</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Etapas</span>
+          <span class="fact-value">Cigoto → Mórula → Blastocisto → Implantación</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(3)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(5)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 5: MES 1 ═══════════ -->
+  <div class="slide content-slide" id="s5">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">4 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:var(--yellow)"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fef9c3;color:#854d0e;">🌱 Primer Mes</div>
+        <div class="slide-topic">Mes <span>1</span>: Las primeras semanas</div>
+        <div class="divider" style="background:var(--yellow)"></div>
+        <div class="content-text">
+          <p>Durante el primer mes, el embrión mide apenas <strong>6 mm</strong> al final del mes, del tamaño de un grano de arroz.</p>
+          <p>🧬 La implantación en el útero ya ocurrió. Se comienza a formar el <strong>saco amniótico</strong> que protegerá al bebé.</p>
+          <p>🫀 El <strong>tubo neural</strong> (futuro cerebro y médula espinal) y el <strong>corazón primitivo</strong> empiezan a formarse.</p>
+          <p>🩸 La <strong>placenta</strong> comienza su desarrollo para nutrir al embrión a través del cordón umbilical.</p>
+          <p>La madre puede aún no notar síntomas, aunque algunas experimentan náuseas, cansancio y sensibilidad en los senos.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fefce8;">
+        <div class="month-badge" style="background:var(--yellow);color:var(--dark-blue);">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">1</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño del embrión</span>
+          <span class="fact-value">≈ 6 mm — como un grano de arroz 🌾</span>
+        </div>
+        <div class="fact-box" style="background:var(--brick);">
+          <span class="fact-label">Semanas</span>
+          <span class="fact-value">Semanas 1–4</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(4)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(6)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 6: MES 2 ═══════════ -->
+  <div class="slide content-slide" id="s6">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">5 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#f43f5e"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fff1f2;color:#9f1239;">💓 Segundo Mes</div>
+        <div class="slide-topic">Mes <span>2</span>: El primer latido</div>
+        <div class="divider" style="background:#f43f5e"></div>
+        <div class="content-text">
+          <p>El embrión ya mide aproximadamente <strong>2.5 cm</strong> al final del mes. Su forma es reconociblemente humana.</p>
+          <p>💓 El <strong>corazón late</strong> alrededor de 150 veces por minuto, el doble que el de un adulto.</p>
+          <p>🧠 El <strong>cerebro y la médula espinal</strong> continúan su desarrollo acelerado.</p>
+          <p>🫳 Comienzan a distinguirse los <strong>brazos y piernas</strong> como pequeños brotes. Los dedos de las manos también empiezan a formarse.</p>
+          <p>👁️ Los <strong>ojos</strong> se están desarrollando, aunque los párpados permanecen cerrados. También se forman la nariz, las orejas y la boca.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fff1f2;">
+        <div class="month-badge" style="background:#f43f5e;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">2</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño</span>
+          <span class="fact-value">≈ 2.5 cm — como una frambuesa 🫐</span>
+        </div>
+        <div class="fact-box" style="background:var(--brick);">
+          <span class="fact-label">Latidos</span>
+          <span class="fact-value">~150 por minuto 💓</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(5)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(7)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 7: MES 3 ═══════════ -->
+  <div class="slide content-slide" id="s7">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">6 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#3b82f6"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#eff6ff;color:#1e40af;">👶 Tercer Mes</div>
+        <div class="slide-topic">Mes <span>3</span>: Fin del período embrionario</div>
+        <div class="divider" style="background:#3b82f6"></div>
+        <div class="content-text">
+          <p>Al finalizar el tercer mes, el ser en desarrollo deja de llamarse <strong>embrión</strong> y pasa a llamarse <strong>feto</strong>. Mide aproximadamente <strong>7–8 cm</strong>.</p>
+          <p>🦷 Comienzan a formarse los <strong>gérmenes dentales</strong> (futuros dientes de leche) y las <strong>uñas</strong>.</p>
+          <p>🤲 Los <strong>dedos de manos y pies</strong> están completamente separados y el feto puede cerrar el puño.</p>
+          <p>🚻 Los <strong>órganos reproductivos</strong> ya son visibles y se puede determinar el sexo biológico por ultrasonido.</p>
+          <p>🏃 El feto realiza sus primeros <strong>movimientos reflejos</strong>, aunque la madre aún no los siente.</p>
+          <p>Todos los órganos principales ya están formados y el riesgo de malformaciones disminuye considerablemente.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#eff6ff;">
+        <div class="month-badge" style="background:#3b82f6;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">3</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño</span>
+          <span class="fact-value">≈ 7–8 cm — como un limón 🍋</span>
+        </div>
+        <div class="fact-box" style="background:var(--brick);">
+          <span class="fact-label">Nombre</span>
+          <span class="fact-value">Ya es un FETO (no embrión)</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(6)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(8)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 8: MES 4 ═══════════ -->
+  <div class="slide content-slide" id="s8">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">7 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#a855f7"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fdf4ff;color:#7e22ce;">🦴 Cuarto Mes</div>
+        <div class="slide-topic">Mes <span>4</span>: Esqueleto y movimiento</div>
+        <div class="divider" style="background:#a855f7"></div>
+        <div class="content-text">
+          <p>El feto mide ahora unos <strong>16 cm</strong> y pesa aproximadamente <strong>110 gramos</strong>. ¡El crecimiento es notable!</p>
+          <p>🦴 El <strong>esqueleto</strong> se endurece al convertirse en hueso (osificación). Anteriormente era principalmente cartílago.</p>
+          <p>👁️ Los ojos continúan desarrollándose y el feto puede <strong>fruncir el ceño</strong> y hacer expresiones faciales.</p>
+          <p>🦺 Aparece el <strong>vérnix caseoso</strong>, una capa blanquecina que protege la piel del feto del líquido amniótico.</p>
+          <p>💃 La madre puede empezar a sentir los primeros <strong>movimientos del bebé</strong>, llamados "patadas" o "quickening".</p>
+          <p>🫀 El <strong>corazón bombea</strong> unos 25 litros de sangre al día.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fdf4ff;">
+        <div class="month-badge" style="background:#a855f7;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">4</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño / Peso</span>
+          <span class="fact-value">≈ 16 cm · 110 g — como un aguacate 🥑</span>
+        </div>
+        <div class="fact-box" style="background:var(--orange);">
+          <span class="fact-label">La madre siente</span>
+          <span class="fact-value">¡Las primeras patadas del bebé! 🦵</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(7)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(9)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 9: MES 5 ═══════════ -->
+  <div class="slide content-slide" id="s9">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">8 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#14b8a6"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#f0fdfa;color:#0f766e;">👂 Quinto Mes</div>
+        <div class="slide-topic">Mes <span>5</span>: El bebé escucha</div>
+        <div class="divider" style="background:#14b8a6"></div>
+        <div class="content-text">
+          <p>El feto mide aproximadamente <strong>25 cm</strong> y pesa cerca de <strong>300 gramos</strong>.</p>
+          <p>👂 Los <strong>oídos</strong> están bien desarrollados. El feto puede escuchar sonidos del exterior como la voz de su madre, música y ruidos ambientales.</p>
+          <p>💤 El feto tiene ciclos de <strong>sueño y vigilia</strong>. Duerme alrededor de 16 a 20 horas al día.</p>
+          <p>🦷 El <strong>vérnix caseoso</strong> cubre ahora todo el cuerpo. Aparece el <strong>lanugo</strong>, un vello fino que cubre la piel del feto.</p>
+          <p>🤸 Los <strong>movimientos</strong> son más fuertes y coordinados. El feto puede chuparse el dedo pulgar.</p>
+          <p>Se puede realizar una <strong>ecografía morfológica</strong> para verificar el desarrollo de los órganos.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#f0fdfa;">
+        <div class="month-badge" style="background:#14b8a6;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">5</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño / Peso</span>
+          <span class="fact-value">≈ 25 cm · 300 g — como un mango 🥭</span>
+        </div>
+        <div class="fact-box" style="background:var(--dark-blue);">
+          <span class="fact-label">El feto puede</span>
+          <span class="fact-value">Escuchar sonidos y chuparse el dedo 👍</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(8)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(10)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 10: MES 6 Y 7 ═══════════ -->
+  <div class="slide content-slide" id="s10">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">9 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:var(--orange)"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fff7ed;color:#c2410c;">🫁 Sexto y Séptimo Mes</div>
+        <div class="slide-topic">Meses <span>6 y 7</span>: Pulmones y cerebro</div>
+        <div class="divider" style="background:var(--orange)"></div>
+        <div class="content-text">
+          <p><strong>Mes 6</strong> (≈ 30 cm · 600 g):</p>
+          <p>🫁 Los <strong>pulmones</strong> maduran y comienzan a producir <strong>surfactante</strong>, la sustancia que les permite expandirse al respirar. Un bebé nacido en este mes requiere apoyo médico intensivo.</p>
+          <p>👀 Los <strong>párpados se abren</strong> por primera vez. El feto puede percibir cambios de luz.</p>
+          <p>🧠 El <strong>cerebro</strong> crece rápidamente y comienza a mostrar sus pliegues característicos.</p>
+          <p><strong>Mes 7</strong> (≈ 35 cm · 1 kg):</p>
+          <p>🤲 El feto tiene fuertes <strong>reflejos de agarre</strong>. Responde a estímulos táctiles.</p>
+          <p>🧊 Comienza a acumular <strong>grasa subcutánea</strong> para regular su temperatura corporal.</p>
+          <p>Un bebé nacido en el mes 7 tiene buenas probabilidades de sobrevivir con cuidados neonatales.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fff7ed;">
+        <div style="display:flex;gap:8px;">
+          <div class="month-badge" style="background:var(--orange);color:#fff;width:80px;height:80px;">
+            <span class="mes-label" style="font-size:.55rem;">Mes</span>
+            <span class="mes-num" style="font-size:2rem;">6</span>
+          </div>
+          <div class="month-badge" style="background:var(--brick);color:#fff;width:80px;height:80px;">
+            <span class="mes-label" style="font-size:.55rem;">Mes</span>
+            <span class="mes-num" style="font-size:2rem;">7</span>
+          </div>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Peso al mes 7</span>
+          <span class="fact-value">≈ 1 kg — como una piña 🍍</span>
+        </div>
+        <div class="fact-box" style="background:var(--orange);">
+          <span class="fact-label">Hito</span>
+          <span class="fact-value">¡Los ojos se abren por primera vez! 👀</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(9)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(11)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 11: MES 8 ═══════════ -->
+  <div class="slide content-slide" id="s11">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">10 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#f59e0b"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#fffbeb;color:#92400e;">⚖️ Octavo Mes</div>
+        <div class="slide-topic">Mes <span>8</span>: Preparación para nacer</div>
+        <div class="divider" style="background:#f59e0b"></div>
+        <div class="content-text">
+          <p>El feto pesa ahora aproximadamente <strong>1.8–2.5 kg</strong> y mide cerca de <strong>45 cm</strong>. El espacio en el útero ya es limitado.</p>
+          <p>🔄 La mayoría de los bebés adoptan la <strong>posición cefálica</strong> (cabeza hacia abajo), lista para el nacimiento.</p>
+          <p>🧠 El <strong>cerebro</strong> se desarrolla muy rápidamente, formando nuevas conexiones neuronales cada segundo.</p>
+          <p>🦴 Los <strong>huesos</strong> se endurecen, aunque el cráneo permanece flexible para facilitar el parto.</p>
+          <p>🫁 Los <strong>pulmones</strong> casi han terminado su maduración. El sistema inmunológico recibe anticuerpos de la madre a través de la placenta.</p>
+          <p>Un bebé nacido en el mes 8 generalmente tiene buen pronóstico con cuidados médicos apropiados.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#fffbeb;">
+        <div class="month-badge" style="background:#f59e0b;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">8</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño / Peso</span>
+          <span class="fact-value">≈ 45 cm · 2 kg — como una sandía pequeña 🍉</span>
+        </div>
+        <div class="fact-box" style="background:var(--dark-blue);">
+          <span class="fact-label">Posición</span>
+          <span class="fact-value">Cabeza hacia abajo, listo para nacer 🔄</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(10)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(12)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 12: MES 9 ═══════════ -->
+  <div class="slide content-slide" id="s12">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">11 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:#10b981"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#ecfdf5;color:#065f46;">🌟 Noveno Mes</div>
+        <div class="slide-topic">Mes <span>9</span>: ¡El nacimiento!</div>
+        <div class="divider" style="background:#10b981"></div>
+        <div class="content-text">
+          <p>El bebé está listo. Pesa entre <strong>2.8 y 3.5 kg</strong> y mide alrededor de <strong>50 cm</strong>. Todos sus órganos están maduros.</p>
+          <p>💪 El bebé tiene un sistema inmune fortalecido gracias a los <strong>anticuerpos</strong> recibidos de la madre.</p>
+          <p>🌊 El <strong>parto</strong> comienza con contracciones uterinas que abren gradualmente el cuello del útero (dilatación).</p>
+          <p>El parto tiene tres etapas:</p>
+          <p>1️⃣ <strong>Dilatación:</strong> El cuello del útero se abre hasta 10 cm.</p>
+          <p>2️⃣ <strong>Expulsión:</strong> El bebé nace, generalmente de cabeza.</p>
+          <p>3️⃣ <strong>Alumbramiento:</strong> Se expulsa la placenta.</p>
+          <p>🤱 La <strong>lactancia materna</strong> proporciona al recién nacido anticuerpos y nutrientes esenciales.</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#ecfdf5;">
+        <div class="month-badge" style="background:#10b981;color:#fff;">
+          <span class="mes-label">Mes</span>
+          <span class="mes-num">9</span>
+        </div>
+        <div class="fact-box">
+          <span class="fact-label">Tamaño / Peso</span>
+          <span class="fact-value">≈ 50 cm · 3 kg — ¡un bebé completo! 👶</span>
+        </div>
+        <div class="fact-box" style="background:var(--orange);">
+          <span class="fact-label">¡Hito!</span>
+          <span class="fact-value">280 días de maravilloso desarrollo 🌟</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(11)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(13)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SLIDE 13: METACOGNICIÓN / CIERRE ═══════════ -->
+  <div class="slide content-slide" id="s13">
+    <div class="slide-header">
+      <span class="logo-text">Escolaris</span>
+      <span class="slide-counter">12 / 12</span>
+    </div>
+    <div class="slide-body">
+      <div class="slide-bar" style="background:var(--dark-blue)"></div>
+      <div class="slide-main">
+        <div class="topic-tag" style="background:#e0f2fe;color:#075985;">🧠 Metacognición</div>
+        <div class="slide-topic">¿Qué <span>aprendiste</span> hoy?</div>
+        <div class="divider" style="background:var(--dark-blue)"></div>
+        <div class="content-text">
+          <p>Reflexiona sobre lo aprendido respondiendo estas preguntas en tu cuaderno:</p>
+          <p>💭 <strong>¿Qué es la fecundación</strong> y dónde ocurre en el cuerpo femenino?</p>
+          <p>💭 <strong>¿Cuál es la diferencia</strong> entre embrión y feto?</p>
+          <p>💭 <strong>Describe 3 cambios</strong> importantes que ocurren durante el embarazo.</p>
+          <p>💭 <strong>¿Por qué es importante</strong> el cuidado prenatal durante el embarazo?</p>
+          <p>💭 <strong>¿Qué preguntas</strong> te quedaron sobre el tema de la reproducción humana?</p>
+          <br>
+          <p style="color:var(--orange);font-weight:700;">¡Recuerda que la vida es un proceso maravilloso y complejo que merece respeto y cuidado! 🌟</p>
+        </div>
+      </div>
+      <div class="slide-visual" style="background:#f0f9ff;">
+        <div class="emoji-big">🧠</div>
+        <div class="fact-box">
+          <span class="fact-label">Recurso</span>
+          <span class="fact-value">Regresa al menú para repasar cualquier tema</span>
+        </div>
+        <div class="fact-box" style="background:var(--orange);">
+          <span class="fact-label">¡Lo lograste!</span>
+          <span class="fact-value">Completaste la lección de Reproducción Humana 🎉</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goTo(12)">◀ Anterior</button>
+      <button class="nav-btn home-btn" onclick="goTo(2)">Menú 🗺</button>
+      <button class="nav-btn" onclick="goTo(0)" style="background:var(--yellow);color:var(--dark-blue);font-weight:800;">Inicio 🏠</button>
+    </div>
+  </div>
+
+</div><!-- /presentation -->
+
+<script>
+  let current = 0;
+  const total = 14;
+
+  function goTo(n) {
+    const slides = document.querySelectorAll('.slide');
+    slides[current].classList.remove('active');
+    slides[current].classList.remove('fade-in');
+
+    current = n;
+    slides[current].classList.add('active');
+    // trigger reflow for animation
+    void slides[current].offsetWidth;
+    slides[current].classList.add('fade-in');
+  }
+</script>
+
+</body>
+</html>
